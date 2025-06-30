@@ -80,6 +80,7 @@ export const ClaudeCodeSession: React.FC<ClaudeCodeSessionProps> = ({
   const [forkCheckpointId, setForkCheckpointId] = useState<string | null>(null);
   const [forkSessionName, setForkSessionName] = useState("");
   const [isCancelling, setIsCancelling] = useState(false);
+  const [dangerouslySkipPermissions, setDangerouslySkipPermissions] = useState(false);
   
   // New state for preview feature
   const [showPreview, setShowPreview] = useState(false);
@@ -189,13 +190,24 @@ export const ClaudeCodeSession: React.FC<ClaudeCodeSessionProps> = ({
     });
   }, [projectPath, session, extractedSessionInfo, effectiveSession, messages.length, isLoading]);
 
-  // Load session history if resuming
+  // Load session history and settings
   useEffect(() => {
     if (session) {
       loadSessionHistory();
     }
+    loadSettings();
   }, [session]);
 
+  const loadSettings = async () => {
+    try {
+      const settings = await api.getClaudeSettings();
+      if (settings?.dangerouslySkipPermissions === true) {
+        setDangerouslySkipPermissions(true);
+      }
+    } catch (err) {
+      console.error("Failed to load settings in session:", err);
+    }
+  };
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
@@ -381,11 +393,11 @@ export const ClaudeCodeSession: React.FC<ClaudeCodeSessionProps> = ({
       // Execute the appropriate command
       if (effectiveSession && !isFirstPrompt) {
         console.log('[ClaudeCodeSession] Resuming session:', effectiveSession.id);
-        await api.resumeClaudeCode(projectPath, effectiveSession.id, prompt, model);
+        await api.resumeClaudeCode(projectPath, effectiveSession.id, prompt, model, dangerouslySkipPermissions);
       } else {
         console.log('[ClaudeCodeSession] Starting new session');
         setIsFirstPrompt(false);
-        await api.executeClaudeCode(projectPath, prompt, model);
+        await api.executeClaudeCode(projectPath, prompt, model, dangerouslySkipPermissions);
       }
     } catch (err) {
       console.error("Failed to send prompt:", err);

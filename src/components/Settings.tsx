@@ -670,6 +670,22 @@ export const Settings: React.FC<SettingsProps> = ({
                     </p>
                   </div>
                   
+                      {/* Dangerously Skip Permissions */}
+                      <div className="flex items-center justify-between pt-4 border-t border-border">
+                        <div className="space-y-0.5 flex-1">
+                          <Label htmlFor="skip-permissions" className="text-destructive">Dangerously Skip Permissions</Label>
+                          <p className="text-xs text-muted-foreground">
+                            Bypass all permission checks in Claude Code. Use with extreme caution.
+                          </p>
+                        </div>
+                        <Switch
+                          id="skip-permissions"
+                          checked={settings?.dangerouslySkipPermissions === true}
+                          onCheckedChange={(checked) => updateSetting("dangerouslySkipPermissions", checked)}
+                          className="data-[state=checked]:bg-destructive"
+                        />
+                      </div>
+
                   {/* Raw JSON Editor */}
                   <div className="space-y-2">
                     <Label>Raw Settings (JSON)</Label>

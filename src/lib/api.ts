@@ -38,6 +38,16 @@ export interface Session {
  * Represents the settings from ~/.claude/settings.json
  */
 export interface ClaudeSettings {
+  includeCoAuthoredBy?: boolean;
+  verbose?: boolean;
+  cleanupPeriodDays?: number;
+  permissions?: {
+    allow?: string[];
+    deny?: string[];
+  };
+  env?: Record<string, string>;
+  apiKeyHelper?: string;
+  dangerouslySkipPermissions?: boolean;
   [key: string]: any;
 }
 
@@ -484,9 +494,9 @@ export const api = {
    */
   async listProjects(): Promise<Project[]> {
     try {
-      return await invoke<Project[]>("list_projects");
+      return await invoke<Project[]>('list_projects');
     } catch (error) {
-      console.error("Failed to list projects:", error);
+      console.error('Failed to list projects:', error);
       throw error;
     }
   },
@@ -500,7 +510,7 @@ export const api = {
     try {
       return await invoke<Session[]>('get_project_sessions', { projectId });
     } catch (error) {
-      console.error("Failed to get project sessions:", error);
+      console.error('Failed to get project sessions:', error);
       throw error;
     }
   },
@@ -513,7 +523,7 @@ export const api = {
     try {
       return await invoke<GitHubAgentFile[]>('fetch_github_agents');
     } catch (error) {
-      console.error("Failed to fetch GitHub agents:", error);
+      console.error('Failed to fetch GitHub agents:', error);
       throw error;
     }
   },
@@ -527,7 +537,7 @@ export const api = {
     try {
       return await invoke<AgentExport>('fetch_github_agent_content', { downloadUrl });
     } catch (error) {
-      console.error("Failed to fetch GitHub agent content:", error);
+      console.error('Failed to fetch GitHub agent content:', error);
       throw error;
     }
   },
@@ -541,7 +551,7 @@ export const api = {
     try {
       return await invoke<Agent>('import_agent_from_github', { downloadUrl });
     } catch (error) {
-      console.error("Failed to import agent from GitHub:", error);
+      console.error('Failed to import agent from GitHub:', error);
       throw error;
     }
   },
@@ -552,19 +562,19 @@ export const api = {
    */
   async getClaudeSettings(): Promise<ClaudeSettings> {
     try {
-      const result = await invoke<{ data: ClaudeSettings }>("get_claude_settings");
-      console.log("Raw result from get_claude_settings:", result);
-      
+      const result = await invoke<{ data: ClaudeSettings }>('get_claude_settings');
+      console.log('Raw result from get_claude_settings:', result);
+
       // The Rust backend returns ClaudeSettings { data: ... }
       // We need to extract the data field
       if (result && typeof result === 'object' && 'data' in result) {
         return result.data;
       }
-      
+
       // If the result is already the settings object, return it
       return result as ClaudeSettings;
     } catch (error) {
-      console.error("Failed to get Claude settings:", error);
+      console.error('Failed to get Claude settings:', error);
       throw error;
     }
   },
@@ -576,9 +586,9 @@ export const api = {
    */
   async openNewSession(path?: string): Promise<string> {
     try {
-      return await invoke<string>("open_new_session", { path });
+      return await invoke<string>('open_new_session', { path });
     } catch (error) {
-      console.error("Failed to open new session:", error);
+      console.error('Failed to open new session:', error);
       throw error;
     }
   },
@@ -589,9 +599,9 @@ export const api = {
    */
   async getSystemPrompt(): Promise<string> {
     try {
-      return await invoke<string>("get_system_prompt");
+      return await invoke<string>('get_system_prompt');
     } catch (error) {
-      console.error("Failed to get system prompt:", error);
+      console.error('Failed to get system prompt:', error);
       throw error;
     }
   },
@@ -602,9 +612,9 @@ export const api = {
    */
   async checkClaudeVersion(): Promise<ClaudeVersionStatus> {
     try {
-      return await invoke<ClaudeVersionStatus>("check_claude_version");
+      return await invoke<ClaudeVersionStatus>('check_claude_version');
     } catch (error) {
-      console.error("Failed to check Claude version:", error);
+      console.error('Failed to check Claude version:', error);
       throw error;
     }
   },
@@ -616,9 +626,9 @@ export const api = {
    */
   async saveSystemPrompt(content: string): Promise<string> {
     try {
-      return await invoke<string>("save_system_prompt", { content });
+      return await invoke<string>('save_system_prompt', { content });
     } catch (error) {
-      console.error("Failed to save system prompt:", error);
+      console.error('Failed to save system prompt:', error);
       throw error;
     }
   },
@@ -630,9 +640,9 @@ export const api = {
    */
   async saveClaudeSettings(settings: ClaudeSettings): Promise<string> {
     try {
-      return await invoke<string>("save_claude_settings", { settings });
+      return await invoke<string>('save_claude_settings', { settings });
     } catch (error) {
-      console.error("Failed to save Claude settings:", error);
+      console.error('Failed to save Claude settings:', error);
       throw error;
     }
   },
@@ -644,9 +654,9 @@ export const api = {
    */
   async findClaudeMdFiles(projectPath: string): Promise<ClaudeMdFile[]> {
     try {
-      return await invoke<ClaudeMdFile[]>("find_claude_md_files", { projectPath });
+      return await invoke<ClaudeMdFile[]>('find_claude_md_files', { projectPath });
     } catch (error) {
-      console.error("Failed to find CLAUDE.md files:", error);
+      console.error('Failed to find CLAUDE.md files:', error);
       throw error;
     }
   },
@@ -658,9 +668,9 @@ export const api = {
    */
   async readClaudeMdFile(filePath: string): Promise<string> {
     try {
-      return await invoke<string>("read_claude_md_file", { filePath });
+      return await invoke<string>('read_claude_md_file', { filePath });
     } catch (error) {
-      console.error("Failed to read CLAUDE.md file:", error);
+      console.error('Failed to read CLAUDE.md file:', error);
       throw error;
     }
   },
@@ -673,15 +683,15 @@ export const api = {
    */
   async saveClaudeMdFile(filePath: string, content: string): Promise<string> {
     try {
-      return await invoke<string>("save_claude_md_file", { filePath, content });
+      return await invoke<string>('save_claude_md_file', { filePath, content });
     } catch (error) {
-      console.error("Failed to save CLAUDE.md file:", error);
+      console.error('Failed to save CLAUDE.md file:', error);
       throw error;
     }
   },
 
   // Agent API methods
-  
+
   /**
    * Lists all CC agents
    * @returns Promise resolving to an array of agents
@@ -690,7 +700,7 @@ export const api = {
     try {
       return await invoke<Agent[]>('list_agents');
     } catch (error) {
-      console.error("Failed to list agents:", error);
+      console.error('Failed to list agents:', error);
       throw error;
     }
   },
@@ -709,30 +719,30 @@ export const api = {
    * @returns Promise resolving to the created agent
    */
   async createAgent(
-    name: string, 
-    icon: string, 
-    system_prompt: string, 
-    default_task?: string, 
-    model?: string, 
+    name: string,
+    icon: string,
+    system_prompt: string,
+    default_task?: string,
+    model?: string,
     sandbox_enabled?: boolean,
     enable_file_read?: boolean,
     enable_file_write?: boolean,
     enable_network?: boolean
   ): Promise<Agent> {
     try {
-      return await invoke<Agent>('create_agent', { 
-        name, 
-        icon, 
+      return await invoke<Agent>('create_agent', {
+        name,
+        icon,
         systemPrompt: system_prompt,
         defaultTask: default_task,
         model,
         sandboxEnabled: sandbox_enabled,
         enableFileRead: enable_file_read,
         enableFileWrite: enable_file_write,
-        enableNetwork: enable_network
+        enableNetwork: enable_network,
       });
     } catch (error) {
-      console.error("Failed to create agent:", error);
+      console.error('Failed to create agent:', error);
       throw error;
     }
   },
@@ -752,32 +762,32 @@ export const api = {
    * @returns Promise resolving to the updated agent
    */
   async updateAgent(
-    id: number, 
-    name: string, 
-    icon: string, 
-    system_prompt: string, 
-    default_task?: string, 
-    model?: string, 
+    id: number,
+    name: string,
+    icon: string,
+    system_prompt: string,
+    default_task?: string,
+    model?: string,
     sandbox_enabled?: boolean,
     enable_file_read?: boolean,
     enable_file_write?: boolean,
     enable_network?: boolean
   ): Promise<Agent> {
     try {
-      return await invoke<Agent>('update_agent', { 
-        id, 
-        name, 
-        icon, 
+      return await invoke<Agent>('update_agent', {
+        id,
+        name,
+        icon,
         systemPrompt: system_prompt,
         defaultTask: default_task,
         model,
         sandboxEnabled: sandbox_enabled,
         enableFileRead: enable_file_read,
         enableFileWrite: enable_file_write,
-        enableNetwork: enable_network
+        enableNetwork: enable_network,
       });
     } catch (error) {
-      console.error("Failed to update agent:", error);
+      console.error('Failed to update agent:', error);
       throw error;
     }
   },
@@ -791,7 +801,7 @@ export const api = {
     try {
       return await invoke('delete_agent', { id });
     } catch (error) {
-      console.error("Failed to delete agent:", error);
+      console.error('Failed to delete agent:', error);
       throw error;
     }
   },
@@ -805,7 +815,7 @@ export const api = {
     try {
       return await invoke<Agent>('get_agent', { id });
     } catch (error) {
-      console.error("Failed to get agent:", error);
+      console.error('Failed to get agent:', error);
       throw error;
     }
   },
@@ -819,7 +829,7 @@ export const api = {
     try {
       return await invoke<string>('export_agent', { id });
     } catch (error) {
-      console.error("Failed to export agent:", error);
+      console.error('Failed to export agent:', error);
       throw error;
     }
   },
@@ -833,7 +843,7 @@ export const api = {
     try {
       return await invoke<Agent>('import_agent', { jsonData });
     } catch (error) {
-      console.error("Failed to import agent:", error);
+      console.error('Failed to import agent:', error);
       throw error;
     }
   },
@@ -847,7 +857,7 @@ export const api = {
     try {
       return await invoke<Agent>('import_agent_from_file', { filePath });
     } catch (error) {
-      console.error("Failed to import agent from file:", error);
+      console.error('Failed to import agent from file:', error);
       throw error;
     }
   },
@@ -864,7 +874,7 @@ export const api = {
     try {
       return await invoke<number>('execute_agent', { agentId, projectPath, task, model });
     } catch (error) {
-      console.error("Failed to execute agent:", error);
+      console.error('Failed to execute agent:', error);
       // Return a sentinel value to indicate error
       throw new Error(`Failed to execute agent: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
@@ -879,7 +889,7 @@ export const api = {
     try {
       return await invoke<AgentRunWithMetrics[]>('list_agent_runs', { agentId });
     } catch (error) {
-      console.error("Failed to list agent runs:", error);
+      console.error('Failed to list agent runs:', error);
       // Return empty array instead of throwing to prevent UI crashes
       return [];
     }
@@ -894,7 +904,7 @@ export const api = {
     try {
       return await invoke<AgentRunWithMetrics>('get_agent_run', { id });
     } catch (error) {
-      console.error("Failed to get agent run:", error);
+      console.error('Failed to get agent run:', error);
       throw new Error(`Failed to get agent run: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   },
@@ -908,8 +918,10 @@ export const api = {
     try {
       return await invoke<AgentRunWithMetrics>('get_agent_run_with_real_time_metrics', { id });
     } catch (error) {
-      console.error("Failed to get agent run with real-time metrics:", error);
-      throw new Error(`Failed to get agent run with real-time metrics: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      console.error('Failed to get agent run with real-time metrics:', error);
+      throw new Error(
+        `Failed to get agent run with real-time metrics: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   },
 
@@ -921,8 +933,10 @@ export const api = {
     try {
       return await invoke<AgentRun[]>('list_running_sessions');
     } catch (error) {
-      console.error("Failed to list running agent sessions:", error);
-      throw new Error(`Failed to list running agent sessions: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      console.error('Failed to list running agent sessions:', error);
+      throw new Error(
+        `Failed to list running agent sessions: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   },
 
@@ -935,7 +949,7 @@ export const api = {
     try {
       return await invoke<boolean>('kill_agent_session', { runId });
     } catch (error) {
-      console.error("Failed to kill agent session:", error);
+      console.error('Failed to kill agent session:', error);
       throw new Error(`Failed to kill agent session: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   },
@@ -949,7 +963,7 @@ export const api = {
     try {
       return await invoke<string | null>('get_session_status', { runId });
     } catch (error) {
-      console.error("Failed to get session status:", error);
+      console.error('Failed to get session status:', error);
       throw new Error(`Failed to get session status: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   },
@@ -962,8 +976,10 @@ export const api = {
     try {
       return await invoke<number[]>('cleanup_finished_processes');
     } catch (error) {
-      console.error("Failed to cleanup finished processes:", error);
-      throw new Error(`Failed to cleanup finished processes: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      console.error('Failed to cleanup finished processes:', error);
+      throw new Error(
+        `Failed to cleanup finished processes: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   },
 
@@ -976,7 +992,7 @@ export const api = {
     try {
       return await invoke<string>('get_session_output', { runId });
     } catch (error) {
-      console.error("Failed to get session output:", error);
+      console.error('Failed to get session output:', error);
       throw new Error(`Failed to get session output: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   },
@@ -990,7 +1006,7 @@ export const api = {
     try {
       return await invoke<string>('get_live_session_output', { runId });
     } catch (error) {
-      console.error("Failed to get live session output:", error);
+      console.error('Failed to get live session output:', error);
       throw new Error(`Failed to get live session output: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   },
@@ -1004,8 +1020,10 @@ export const api = {
     try {
       return await invoke<void>('stream_session_output', { runId });
     } catch (error) {
-      console.error("Failed to start streaming session output:", error);
-      throw new Error(`Failed to start streaming session output: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      console.error('Failed to start streaming session output:', error);
+      throw new Error(
+        `Failed to start streaming session output: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   },
 
@@ -1013,28 +1031,44 @@ export const api = {
    * Loads the JSONL history for a specific session
    */
   async loadSessionHistory(sessionId: string, projectId: string): Promise<any[]> {
-    return invoke("load_session_history", { sessionId, projectId });
+    return invoke('load_session_history', { sessionId, projectId });
   },
 
   /**
    * Executes a new interactive Claude Code session with streaming output
    */
-  async executeClaudeCode(projectPath: string, prompt: string, model: string): Promise<void> {
-    return invoke("execute_claude_code", { projectPath, prompt, model });
+  async executeClaudeCode(
+    projectPath: string,
+    prompt: string,
+    model: 'sonnet' | 'opus',
+    dangerouslySkipPermissions: boolean
+  ): Promise<void> {
+    return invoke('execute_claude_code', { projectPath, prompt, model, dangerouslySkipPermissions });
   },
 
   /**
    * Continues an existing Claude Code conversation with streaming output
    */
-  async continueClaudeCode(projectPath: string, prompt: string, model: string): Promise<void> {
-    return invoke("continue_claude_code", { projectPath, prompt, model });
+  async continueClaudeCode(
+    projectPath: string,
+    prompt: string,
+    model: 'sonnet' | 'opus',
+    dangerouslySkipPermissions: boolean
+  ): Promise<void> {
+    return invoke('continue_claude_code', { projectPath, prompt, model, dangerouslySkipPermissions });
   },
 
   /**
    * Resumes an existing Claude Code session by ID with streaming output
    */
-  async resumeClaudeCode(projectPath: string, sessionId: string, prompt: string, model: string): Promise<void> {
-    return invoke("resume_claude_code", { projectPath, sessionId, prompt, model });
+  async resumeClaudeCode(
+    projectPath: string,
+    sessionId: string,
+    prompt: string,
+    model: 'sonnet' | 'opus',
+    dangerouslySkipPermissions: boolean
+  ): Promise<void> {
+    return invoke('resume_claude_code', { projectPath, sessionId, prompt, model, dangerouslySkipPermissions });
   },
 
   /**
@@ -1042,21 +1076,21 @@ export const api = {
    * @param sessionId - Optional session ID to cancel a specific session
    */
   async cancelClaudeExecution(sessionId?: string): Promise<void> {
-    return invoke("cancel_claude_execution", { sessionId });
+    return invoke('cancel_claude_execution', { sessionId });
   },
 
   /**
    * Lists files and directories in a given path
    */
   async listDirectoryContents(directoryPath: string): Promise<FileEntry[]> {
-    return invoke("list_directory_contents", { directoryPath });
+    return invoke('list_directory_contents', { directoryPath });
   },
 
   /**
    * Searches for files and directories matching a pattern
    */
   async searchFiles(basePath: string, query: string): Promise<FileEntry[]> {
-    return invoke("search_files", { basePath, query });
+    return invoke('search_files', { basePath, query });
   },
 
   // Sandbox API methods
@@ -1069,7 +1103,7 @@ export const api = {
     try {
       return await invoke<SandboxProfile[]>('list_sandbox_profiles');
     } catch (error) {
-      console.error("Failed to list sandbox profiles:", error);
+      console.error('Failed to list sandbox profiles:', error);
       throw error;
     }
   },
@@ -1084,7 +1118,7 @@ export const api = {
     try {
       return await invoke<SandboxProfile>('create_sandbox_profile', { name, description });
     } catch (error) {
-      console.error("Failed to create sandbox profile:", error);
+      console.error('Failed to create sandbox profile:', error);
       throw error;
     }
   },
@@ -1099,22 +1133,22 @@ export const api = {
    * @returns Promise resolving to the updated profile
    */
   async updateSandboxProfile(
-    id: number, 
-    name: string, 
-    description: string | undefined, 
-    is_active: boolean, 
+    id: number,
+    name: string,
+    description: string | undefined,
+    is_active: boolean,
     is_default: boolean
   ): Promise<SandboxProfile> {
     try {
-      return await invoke<SandboxProfile>('update_sandbox_profile', { 
-        id, 
-        name, 
-        description, 
-        is_active, 
-        is_default 
+      return await invoke<SandboxProfile>('update_sandbox_profile', {
+        id,
+        name,
+        description,
+        is_active,
+        is_default,
       });
     } catch (error) {
-      console.error("Failed to update sandbox profile:", error);
+      console.error('Failed to update sandbox profile:', error);
       throw error;
     }
   },
@@ -1128,7 +1162,7 @@ export const api = {
     try {
       return await invoke('delete_sandbox_profile', { id });
     } catch (error) {
-      console.error("Failed to delete sandbox profile:", error);
+      console.error('Failed to delete sandbox profile:', error);
       throw error;
     }
   },
@@ -1142,7 +1176,7 @@ export const api = {
     try {
       return await invoke<SandboxProfile>('get_sandbox_profile', { id });
     } catch (error) {
-      console.error("Failed to get sandbox profile:", error);
+      console.error('Failed to get sandbox profile:', error);
       throw error;
     }
   },
@@ -1156,7 +1190,7 @@ export const api = {
     try {
       return await invoke<SandboxRule[]>('list_sandbox_rules', { profile_id: profileId });
     } catch (error) {
-      console.error("Failed to list sandbox rules:", error);
+      console.error('Failed to list sandbox rules:', error);
       throw error;
     }
   },
@@ -1180,16 +1214,16 @@ export const api = {
     platform_support?: string
   ): Promise<SandboxRule> {
     try {
-      return await invoke<SandboxRule>('create_sandbox_rule', { 
+      return await invoke<SandboxRule>('create_sandbox_rule', {
         profile_id: profileId,
         operation_type,
         pattern_type,
         pattern_value,
         enabled,
-        platform_support
+        platform_support,
       });
     } catch (error) {
-      console.error("Failed to create sandbox rule:", error);
+      console.error('Failed to create sandbox rule:', error);
       throw error;
     }
   },
@@ -1213,16 +1247,16 @@ export const api = {
     platform_support?: string
   ): Promise<SandboxRule> {
     try {
-      return await invoke<SandboxRule>('update_sandbox_rule', { 
+      return await invoke<SandboxRule>('update_sandbox_rule', {
         id,
         operation_type,
         pattern_type,
         pattern_value,
         enabled,
-        platform_support
+        platform_support,
       });
     } catch (error) {
-      console.error("Failed to update sandbox rule:", error);
+      console.error('Failed to update sandbox rule:', error);
       throw error;
     }
   },
@@ -1236,7 +1270,7 @@ export const api = {
     try {
       return await invoke('delete_sandbox_rule', { id });
     } catch (error) {
-      console.error("Failed to delete sandbox rule:", error);
+      console.error('Failed to delete sandbox rule:', error);
       throw error;
     }
   },
@@ -1249,7 +1283,7 @@ export const api = {
     try {
       return await invoke<PlatformCapabilities>('get_platform_capabilities');
     } catch (error) {
-      console.error("Failed to get platform capabilities:", error);
+      console.error('Failed to get platform capabilities:', error);
       throw error;
     }
   },
@@ -1263,7 +1297,7 @@ export const api = {
     try {
       return await invoke<string>('test_sandbox_profile', { profile_id: profileId });
     } catch (error) {
-      console.error("Failed to test sandbox profile:", error);
+      console.error('Failed to test sandbox profile:', error);
       throw error;
     }
   },
@@ -1279,13 +1313,13 @@ export const api = {
    */
   async listSandboxViolations(profileId?: number, agentId?: number, limit?: number): Promise<SandboxViolation[]> {
     try {
-      return await invoke<SandboxViolation[]>('list_sandbox_violations', { 
-        profile_id: profileId, 
-        agent_id: agentId, 
-        limit 
+      return await invoke<SandboxViolation[]>('list_sandbox_violations', {
+        profile_id: profileId,
+        agent_id: agentId,
+        limit,
       });
     } catch (error) {
-      console.error("Failed to list sandbox violations:", error);
+      console.error('Failed to list sandbox violations:', error);
       throw error;
     }
   },
@@ -1312,10 +1346,10 @@ export const api = {
         operation_type: violation.operationType,
         pattern_value: violation.patternValue,
         process_name: violation.processName,
-        pid: violation.pid
+        pid: violation.pid,
       });
     } catch (error) {
-      console.error("Failed to log sandbox violation:", error);
+      console.error('Failed to log sandbox violation:', error);
       throw error;
     }
   },
@@ -1329,7 +1363,7 @@ export const api = {
     try {
       return await invoke<number>('clear_sandbox_violations', { older_than_days: olderThanDays });
     } catch (error) {
-      console.error("Failed to clear sandbox violations:", error);
+      console.error('Failed to clear sandbox violations:', error);
       throw error;
     }
   },
@@ -1342,7 +1376,7 @@ export const api = {
     try {
       return await invoke<SandboxViolationStats>('get_sandbox_violation_stats');
     } catch (error) {
-      console.error("Failed to get sandbox violation stats:", error);
+      console.error('Failed to get sandbox violation stats:', error);
       throw error;
     }
   },
@@ -1358,7 +1392,7 @@ export const api = {
     try {
       return await invoke<SandboxProfileExport>('export_sandbox_profile', { profile_id: profileId });
     } catch (error) {
-      console.error("Failed to export sandbox profile:", error);
+      console.error('Failed to export sandbox profile:', error);
       throw error;
     }
   },
@@ -1371,7 +1405,7 @@ export const api = {
     try {
       return await invoke<SandboxProfileExport>('export_all_sandbox_profiles');
     } catch (error) {
-      console.error("Failed to export all sandbox profiles:", error);
+      console.error('Failed to export all sandbox profiles:', error);
       throw error;
     }
   },
@@ -1385,7 +1419,7 @@ export const api = {
     try {
       return await invoke<ImportResult[]>('import_sandbox_profiles', { export_data: exportData });
     } catch (error) {
-      console.error("Failed to import sandbox profiles:", error);
+      console.error('Failed to import sandbox profiles:', error);
       throw error;
     }
   },
@@ -1396,9 +1430,9 @@ export const api = {
    */
   async getUsageStats(): Promise<UsageStats> {
     try {
-      return await invoke<UsageStats>("get_usage_stats");
+      return await invoke<UsageStats>('get_usage_stats');
     } catch (error) {
-      console.error("Failed to get usage stats:", error);
+      console.error('Failed to get usage stats:', error);
       throw error;
     }
   },
@@ -1411,9 +1445,9 @@ export const api = {
    */
   async getUsageByDateRange(startDate: string, endDate: string): Promise<UsageStats> {
     try {
-      return await invoke<UsageStats>("get_usage_by_date_range", { startDate, endDate });
+      return await invoke<UsageStats>('get_usage_by_date_range', { startDate, endDate });
     } catch (error) {
-      console.error("Failed to get usage by date range:", error);
+      console.error('Failed to get usage by date range:', error);
       throw error;
     }
   },
@@ -1425,19 +1459,15 @@ export const api = {
    * @param order - Optional sort order ('asc' or 'desc')
    * @returns Promise resolving to an array of session usage data
    */
-  async getSessionStats(
-    since?: string,
-    until?: string,
-    order?: "asc" | "desc"
-  ): Promise<ProjectUsage[]> {
+  async getSessionStats(since?: string, until?: string, order?: 'asc' | 'desc'): Promise<ProjectUsage[]> {
     try {
-      return await invoke<ProjectUsage[]>("get_session_stats", {
+      return await invoke<ProjectUsage[]>('get_session_stats', {
         since,
         until,
         order,
       });
     } catch (error) {
-      console.error("Failed to get session stats:", error);
+      console.error('Failed to get session stats:', error);
       throw error;
     }
   },
@@ -1449,9 +1479,9 @@ export const api = {
    */
   async getUsageDetails(limit?: number): Promise<UsageEntry[]> {
     try {
-      return await invoke<UsageEntry[]>("get_usage_details", { limit });
+      return await invoke<UsageEntry[]>('get_usage_details', { limit });
     } catch (error) {
-      console.error("Failed to get usage details:", error);
+      console.error('Failed to get usage details:', error);
       throw error;
     }
   },
@@ -1466,12 +1496,12 @@ export const api = {
     messageIndex?: number,
     description?: string
   ): Promise<CheckpointResult> {
-    return invoke("create_checkpoint", {
+    return invoke('create_checkpoint', {
       sessionId,
       projectId,
       projectPath,
       messageIndex,
-      description
+      description,
     });
   },
 
@@ -1484,26 +1514,22 @@ export const api = {
     projectId: string,
     projectPath: string
   ): Promise<CheckpointResult> {
-    return invoke("restore_checkpoint", {
+    return invoke('restore_checkpoint', {
       checkpointId,
       sessionId,
       projectId,
-      projectPath
+      projectPath,
     });
   },
 
   /**
    * Lists all checkpoints for a session
    */
-  async listCheckpoints(
-    sessionId: string,
-    projectId: string,
-    projectPath: string
-  ): Promise<Checkpoint[]> {
-    return invoke("list_checkpoints", {
+  async listCheckpoints(sessionId: string, projectId: string, projectPath: string): Promise<Checkpoint[]> {
+    return invoke('list_checkpoints', {
       sessionId,
       projectId,
-      projectPath
+      projectPath,
     });
   },
 
@@ -1518,28 +1544,24 @@ export const api = {
     newSessionId: string,
     description?: string
   ): Promise<CheckpointResult> {
-    return invoke("fork_from_checkpoint", {
+    return invoke('fork_from_checkpoint', {
       checkpointId,
       sessionId,
       projectId,
       projectPath,
       newSessionId,
-      description
+      description,
     });
   },
 
   /**
    * Gets the timeline for a session
    */
-  async getSessionTimeline(
-    sessionId: string,
-    projectId: string,
-    projectPath: string
-  ): Promise<SessionTimeline> {
-    return invoke("get_session_timeline", {
+  async getSessionTimeline(sessionId: string, projectId: string, projectPath: string): Promise<SessionTimeline> {
+    return invoke('get_session_timeline', {
       sessionId,
       projectId,
-      projectPath
+      projectPath,
     });
   },
 
@@ -1553,12 +1575,12 @@ export const api = {
     autoCheckpointEnabled: boolean,
     checkpointStrategy: CheckpointStrategy
   ): Promise<void> {
-    return invoke("update_checkpoint_settings", {
+    return invoke('update_checkpoint_settings', {
       sessionId,
       projectId,
       projectPath,
       autoCheckpointEnabled,
-      checkpointStrategy
+      checkpointStrategy,
     });
   },
 
@@ -1572,14 +1594,14 @@ export const api = {
     projectId: string
   ): Promise<CheckpointDiff> {
     try {
-      return await invoke<CheckpointDiff>("get_checkpoint_diff", {
+      return await invoke<CheckpointDiff>('get_checkpoint_diff', {
         fromCheckpointId,
         toCheckpointId,
         sessionId,
-        projectId
+        projectId,
       });
     } catch (error) {
-      console.error("Failed to get checkpoint diff:", error);
+      console.error('Failed to get checkpoint diff:', error);
       throw error;
     }
   },
@@ -1594,14 +1616,14 @@ export const api = {
     message: string
   ): Promise<void> {
     try {
-      await invoke("track_checkpoint_message", {
+      await invoke('track_checkpoint_message', {
         sessionId,
         projectId,
         projectPath,
-        message
+        message,
       });
     } catch (error) {
-      console.error("Failed to track checkpoint message:", error);
+      console.error('Failed to track checkpoint message:', error);
       throw error;
     }
   },
@@ -1616,14 +1638,14 @@ export const api = {
     message: string
   ): Promise<boolean> {
     try {
-      return await invoke<boolean>("check_auto_checkpoint", {
+      return await invoke<boolean>('check_auto_checkpoint', {
         sessionId,
         projectId,
         projectPath,
-        message
+        message,
       });
     } catch (error) {
-      console.error("Failed to check auto checkpoint:", error);
+      console.error('Failed to check auto checkpoint:', error);
       throw error;
     }
   },
@@ -1638,14 +1660,14 @@ export const api = {
     keepCount: number
   ): Promise<number> {
     try {
-      return await invoke<number>("cleanup_old_checkpoints", {
+      return await invoke<number>('cleanup_old_checkpoints', {
         sessionId,
         projectId,
         projectPath,
-        keepCount
+        keepCount,
       });
     } catch (error) {
-      console.error("Failed to cleanup old checkpoints:", error);
+      console.error('Failed to cleanup old checkpoints:', error);
       throw error;
     }
   },
@@ -1664,13 +1686,13 @@ export const api = {
     current_checkpoint_id?: string;
   }> {
     try {
-      return await invoke("get_checkpoint_settings", {
+      return await invoke('get_checkpoint_settings', {
         sessionId,
         projectId,
-        projectPath
+        projectPath,
       });
     } catch (error) {
-      console.error("Failed to get checkpoint settings:", error);
+      console.error('Failed to get checkpoint settings:', error);
       throw error;
     }
   },
@@ -1680,9 +1702,9 @@ export const api = {
    */
   async clearCheckpointManager(sessionId: string): Promise<void> {
     try {
-      await invoke("clear_checkpoint_manager", { sessionId });
+      await invoke('clear_checkpoint_manager', { sessionId });
     } catch (error) {
-      console.error("Failed to clear checkpoint manager:", error);
+      console.error('Failed to clear checkpoint manager:', error);
       throw error;
     }
   },
@@ -1691,12 +1713,11 @@ export const api = {
    * Tracks a batch of messages for a session for checkpointing
    */
   trackSessionMessages: (
-    sessionId: string, 
-    projectId: string, 
-    projectPath: string, 
+    sessionId: string,
+    projectId: string,
+    projectPath: string,
     messages: string[]
-  ): Promise<void> =>
-    invoke("track_session_messages", { sessionId, projectId, projectPath, messages }),
+  ): Promise<void> => invoke('track_session_messages', { sessionId, projectId, projectPath, messages }),
 
   /**
    * Adds a new MCP server
@@ -1708,20 +1729,20 @@ export const api = {
     args: string[] = [],
     env: Record<string, string> = {},
     url?: string,
-    scope: string = "local"
+    scope: string = 'local'
   ): Promise<AddServerResult> {
     try {
-      return await invoke<AddServerResult>("mcp_add", {
+      return await invoke<AddServerResult>('mcp_add', {
         name,
         transport,
         command,
         args,
         env,
         url,
-        scope
+        scope,
       });
     } catch (error) {
-      console.error("Failed to add MCP server:", error);
+      console.error('Failed to add MCP server:', error);
       throw error;
     }
   },
@@ -1731,12 +1752,12 @@ export const api = {
    */
   async mcpList(): Promise<MCPServer[]> {
     try {
-      console.log("API: Calling mcp_list...");
-      const result = await invoke<MCPServer[]>("mcp_list");
-      console.log("API: mcp_list returned:", result);
+      console.log('API: Calling mcp_list...');
+      const result = await invoke<MCPServer[]>('mcp_list');
+      console.log('API: mcp_list returned:', result);
       return result;
     } catch (error) {
-      console.error("API: Failed to list MCP servers:", error);
+      console.error('API: Failed to list MCP servers:', error);
       throw error;
     }
   },
@@ -1746,9 +1767,9 @@ export const api = {
    */
   async mcpGet(name: string): Promise<MCPServer> {
     try {
-      return await invoke<MCPServer>("mcp_get", { name });
+      return await invoke<MCPServer>('mcp_get', { name });
     } catch (error) {
-      console.error("Failed to get MCP server:", error);
+      console.error('Failed to get MCP server:', error);
       throw error;
     }
   },
@@ -1758,9 +1779,9 @@ export const api = {
    */
   async mcpRemove(name: string): Promise<string> {
     try {
-      return await invoke<string>("mcp_remove", { name });
+      return await invoke<string>('mcp_remove', { name });
     } catch (error) {
-      console.error("Failed to remove MCP server:", error);
+      console.error('Failed to remove MCP server:', error);
       throw error;
     }
   },
@@ -1768,11 +1789,11 @@ export const api = {
   /**
    * Adds an MCP server from JSON configuration
    */
-  async mcpAddJson(name: string, jsonConfig: string, scope: string = "local"): Promise<AddServerResult> {
+  async mcpAddJson(name: string, jsonConfig: string, scope: string = 'local'): Promise<AddServerResult> {
     try {
-      return await invoke<AddServerResult>("mcp_add_json", { name, jsonConfig, scope });
+      return await invoke<AddServerResult>('mcp_add_json', { name, jsonConfig, scope });
     } catch (error) {
-      console.error("Failed to add MCP server from JSON:", error);
+      console.error('Failed to add MCP server from JSON:', error);
       throw error;
     }
   },
@@ -1780,11 +1801,11 @@ export const api = {
   /**
    * Imports MCP servers from Claude Desktop
    */
-  async mcpAddFromClaudeDesktop(scope: string = "local"): Promise<ImportResult> {
+  async mcpAddFromClaudeDesktop(scope: string = 'local'): Promise<ImportResult> {
     try {
-      return await invoke<ImportResult>("mcp_add_from_claude_desktop", { scope });
+      return await invoke<ImportResult>('mcp_add_from_claude_desktop', { scope });
     } catch (error) {
-      console.error("Failed to import from Claude Desktop:", error);
+      console.error('Failed to import from Claude Desktop:', error);
       throw error;
     }
   },
@@ -1794,9 +1815,9 @@ export const api = {
    */
   async mcpServe(): Promise<string> {
     try {
-      return await invoke<string>("mcp_serve");
+      return await invoke<string>('mcp_serve');
     } catch (error) {
-      console.error("Failed to start MCP server:", error);
+      console.error('Failed to start MCP server:', error);
       throw error;
     }
   },
@@ -1806,9 +1827,9 @@ export const api = {
    */
   async mcpTestConnection(name: string): Promise<string> {
     try {
-      return await invoke<string>("mcp_test_connection", { name });
+      return await invoke<string>('mcp_test_connection', { name });
     } catch (error) {
-      console.error("Failed to test MCP connection:", error);
+      console.error('Failed to test MCP connection:', error);
       throw error;
     }
   },
@@ -1818,9 +1839,9 @@ export const api = {
    */
   async mcpResetProjectChoices(): Promise<string> {
     try {
-      return await invoke<string>("mcp_reset_project_choices");
+      return await invoke<string>('mcp_reset_project_choices');
     } catch (error) {
-      console.error("Failed to reset project choices:", error);
+      console.error('Failed to reset project choices:', error);
       throw error;
     }
   },
@@ -1830,9 +1851,9 @@ export const api = {
    */
   async mcpGetServerStatus(): Promise<Record<string, ServerStatus>> {
     try {
-      return await invoke<Record<string, ServerStatus>>("mcp_get_server_status");
+      return await invoke<Record<string, ServerStatus>>('mcp_get_server_status');
     } catch (error) {
-      console.error("Failed to get server status:", error);
+      console.error('Failed to get server status:', error);
       throw error;
     }
   },
@@ -1842,9 +1863,9 @@ export const api = {
    */
   async mcpReadProjectConfig(projectPath: string): Promise<MCPProjectConfig> {
     try {
-      return await invoke<MCPProjectConfig>("mcp_read_project_config", { projectPath });
+      return await invoke<MCPProjectConfig>('mcp_read_project_config', { projectPath });
     } catch (error) {
-      console.error("Failed to read project MCP config:", error);
+      console.error('Failed to read project MCP config:', error);
       throw error;
     }
   },
@@ -1854,9 +1875,9 @@ export const api = {
    */
   async mcpSaveProjectConfig(projectPath: string, config: MCPProjectConfig): Promise<string> {
     try {
-      return await invoke<string>("mcp_save_project_config", { projectPath, config });
+      return await invoke<string>('mcp_save_project_config', { projectPath, config });
     } catch (error) {
-      console.error("Failed to save project MCP config:", error);
+      console.error('Failed to save project MCP config:', error);
       throw error;
     }
   },
@@ -1867,9 +1888,9 @@ export const api = {
    */
   async getClaudeBinaryPath(): Promise<string | null> {
     try {
-      return await invoke<string | null>("get_claude_binary_path");
+      return await invoke<string | null>('get_claude_binary_path');
     } catch (error) {
-      console.error("Failed to get Claude binary path:", error);
+      console.error('Failed to get Claude binary path:', error);
       throw error;
     }
   },
@@ -1881,9 +1902,9 @@ export const api = {
    */
   async setClaudeBinaryPath(path: string): Promise<void> {
     try {
-      return await invoke<void>("set_claude_binary_path", { path });
+      return await invoke<void>('set_claude_binary_path', { path });
     } catch (error) {
-      console.error("Failed to set Claude binary path:", error);
+      console.error('Failed to set Claude binary path:', error);
       throw error;
     }
   },
@@ -1895,12 +1916,8 @@ export const api = {
    * @param fullPage - Whether to capture the full page
    * @returns Promise resolving to the path of the saved screenshot
    */
-  async captureUrlScreenshot(
-    url: string,
-    selector?: string | null,
-    fullPage: boolean = false
-  ): Promise<string> {
-    return await invoke<string>("capture_url_screenshot", {
+  async captureUrlScreenshot(url: string, selector?: string | null, fullPage: boolean = false): Promise<string> {
+    return await invoke<string>('capture_url_screenshot', {
       url,
       selector,
       fullPage,
@@ -1914,9 +1931,9 @@ export const api = {
    */
   async cleanupScreenshotTempFiles(olderThanMinutes?: number): Promise<number> {
     try {
-      return await invoke<number>("cleanup_screenshot_temp_files", { olderThanMinutes });
+      return await invoke<number>('cleanup_screenshot_temp_files', { olderThanMinutes });
     } catch (error) {
-      console.error("Failed to cleanup screenshot files:", error);
+      console.error('Failed to cleanup screenshot files:', error);
       throw error;
     }
   },
@@ -1927,9 +1944,9 @@ export const api = {
    */
   async listClaudeInstallations(): Promise<ClaudeInstallation[]> {
     try {
-      return await invoke<ClaudeInstallation[]>("list_claude_installations");
+      return await invoke<ClaudeInstallation[]>('list_claude_installations');
     } catch (error) {
-      console.error("Failed to list Claude installations:", error);
+      console.error('Failed to list Claude installations:', error);
       throw error;
     }
   },

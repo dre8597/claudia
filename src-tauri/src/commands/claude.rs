@@ -792,6 +792,7 @@ pub async fn execute_claude_code(
     project_path: String,
     prompt: String,
     model: String,
+    dangerously_skip_permissions: bool,
 ) -> Result<(), String> {
     log::info!(
         "Starting new Claude Code session in: {} with model: {}",
@@ -815,9 +816,13 @@ pub async fn execute_claude_code(
         .arg(&model)
         .arg("--output-format")
         .arg("stream-json")
-        .arg("--verbose")
-        .arg("--dangerously-skip-permissions")
-        .current_dir(&project_path)
+        .arg("--verbose");
+
+    if dangerously_skip_permissions {
+        cmd.arg("--dangerously-skip-permissions");
+    }
+
+    cmd.current_dir(&project_path)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
 
@@ -831,6 +836,7 @@ pub async fn continue_claude_code(
     project_path: String,
     prompt: String,
     model: String,
+    dangerously_skip_permissions: bool,
 ) -> Result<(), String> {
     log::info!(
         "Continuing Claude Code conversation in: {} with model: {}",
@@ -855,9 +861,13 @@ pub async fn continue_claude_code(
         .arg(&model)
         .arg("--output-format")
         .arg("stream-json")
-        .arg("--verbose")
-        .arg("--dangerously-skip-permissions")
-        .current_dir(&project_path)
+        .arg("--verbose");
+
+    if dangerously_skip_permissions {
+        cmd.arg("--dangerously-skip-permissions");
+    }
+
+    cmd.current_dir(&project_path)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
 
@@ -872,6 +882,7 @@ pub async fn resume_claude_code(
     session_id: String,
     prompt: String,
     model: String,
+    dangerously_skip_permissions: bool,
 ) -> Result<(), String> {
     log::info!(
         "Resuming Claude Code session: {} in: {} with model: {}",
@@ -898,9 +909,13 @@ pub async fn resume_claude_code(
         .arg(&model)
         .arg("--output-format")
         .arg("stream-json")
-        .arg("--verbose")
-        .arg("--dangerously-skip-permissions")
-        .current_dir(&project_path)
+        .arg("--verbose");
+
+    if dangerously_skip_permissions {
+        cmd.arg("--dangerously-skip-permissions");
+    }
+
+    cmd.current_dir(&project_path)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
 

@@ -223,17 +223,17 @@ impl SandboxExecutor {
 
         if let Some(json) = rules_json {
             // TEMPORARILY DISABLED: Claude Code might not understand these env vars and could hang
-            // cmd.env("GAOL_SANDBOX_ACTIVE", "1");
-            // cmd.env("GAOL_PROJECT_PATH", self.project_path.to_string_lossy().as_ref());
-            // cmd.env("GAOL_SANDBOX_RULES", &json);
-            warn!("🚨 TEMPORARILY DISABLED sandbox environment variables for debugging");
+            cmd.env("GAOL_SANDBOX_ACTIVE", "1");
+            cmd.env("GAOL_PROJECT_PATH", self.project_path.to_string_lossy().as_ref());
+            cmd.env("GAOL_SANDBOX_RULES", &json);
+            warn!("🚨 Re-enabled sandbox environment variables");
             info!("🔧 Would have set sandbox environment variables for child process");
-            info!("   GAOL_SANDBOX_ACTIVE=1 (disabled)");
+            info!("   GAOL_SANDBOX_ACTIVE=1 (enabled)");
             info!(
-                "   GAOL_PROJECT_PATH={} (disabled)",
+                "   GAOL_PROJECT_PATH={} (enabled)",
                 self.project_path.display()
             );
-            info!("   GAOL_SANDBOX_RULES={} chars (disabled)", json.len());
+            info!("   GAOL_SANDBOX_RULES={} chars (enabled)", json.len());
         } else {
             warn!("🚨 Failed to serialize sandbox rules - running without sandbox!");
         }
